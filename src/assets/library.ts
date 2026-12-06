@@ -90,6 +90,11 @@ export function glbAnchors(id: string): Partial<Record<(typeof ANCHOR_NAMES)[num
   return out;
 }
 
+/** the loaded model itself (a skinned operator is cloned from it with its armature), or null */
+export function glbScene(id: string): THREE.Object3D | null { return cache.get(id) ?? null; }
+/** put an already-loaded scene in the cache (tests, tools) */
+export function cacheScene(id: string, scene: THREE.Object3D) { cache.set(id, bake(scene)); }
+
 /** load (or replace) one model in the cache — the editor, after importing a GLB */
 export async function loadGlb(id: string, url: string): Promise<void> {
   const gltf = await new GLTFLoader().loadAsync(url);

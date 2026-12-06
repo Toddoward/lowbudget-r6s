@@ -3,18 +3,41 @@ import type { OperatorDef } from '../game/operators.ts';
 import { dataFile } from '../data/index.ts';
 
 /**
- * Low-poly operator rig: bones hips/torso/head/armL/armR (upper arms)/foreL/foreR/legL/legR, each in
- * its own pivot frame (see Rig.ts). Helmets, armour carriers and the unique
- * gadget silhouettes (hammer on the back, M120 launcher, thermite pack …)
- * are kept chunky so operators read at a distance.
+ * Low-poly operator on the humanoid rig (data/rig/skeleton.json, Rig.ts): hips → spine → chest → head, chest → armL/R →
+ * foreL/R → handL/R, hips → thighL/R → legL/R, each part in its bone's pivot frame. The parts below are authored on the
+ * coarse body (torso from the pelvis, fore = forearm + glove from the elbow, leg = whole leg from the hip joint) and split
+ * onto the humanoid's bones by `humanoid()`. Helmets, armour carriers and the unique gadget silhouettes (hammer on the
+ * back, M120 launcher, thermite pack …) are kept chunky so operators read at a distance.
  */
 const SKIN = '#c49a7a';
 const BOOT = '#1d1c1a';
 const GLOVE = '#26241f';
 /** shoulder → elbow, elbow → centre of the hand (m): data/rig/skeleton.json */
-const SK = dataFile<{ armUpper: number; armFore: number }>('rig/skeleton.json');
+const SK = dataFile<{ armUpper: number; armFore: number; hand: number; thigh: number; spine: number[]; chest: number[] }>('rig/skeleton.json');
 export const ARM_UPPER = SK.armUpper;
-export const ARM_FORE = SK.armFore;
+export const ARM_FORE = SK.armFore + SK.hand;
+
+/** the coarse parts onto the humanoid's bones: torso → spine / chest, fore → fore / hand, leg → thigh / leg (shin) */
+function humanoid(parts: PartSpec[]): PartSpec[] {
+  const sp = SK.spine[1], ch = SK.spine[1] + SK.chest[1];
+  // a torso box across the chest pivot (the main block, the carrier) is cut there, so the waist bends between the halves
+  const cut = parts.flatMap((p): PartSpec[] => {
+    const [x, y, z] = p.p, h = p.s[1];
+    if (p.bone !== 'torso' || p.shape !== 'box' || p.r?.some((a) => a !== 0) || y - h / 2 > ch - 0.04 || y + h / 2 < ch + 0.04) return [p];
+    const lo = y - h / 2, hi = y + h / 2;
+    return [{ ...p, p: [x, (lo + ch) / 2, z], s: [p.s[0], ch - lo, p.s[2]] }, { ...p, p: [x, (ch + hi) / 2, z], s: [p.s[0], hi - ch, p.s[2]] }];
+  });
+  return cut.map((p): PartSpec => {
+    const [x, y, z] = p.p;
+    const side = p.bone?.slice(-1);
+    switch (p.bone) {
+      case 'torso': return y < ch ? { ...p, bone: 'spine', p: [x, y - sp, z] } : { ...p, bone: 'chest', p: [x, y - ch, z] };
+      case 'foreL': case 'foreR': return y > -SK.armFore ? p : { ...p, bone: `hand${side}`, p: [x, y + SK.armFore, z] };
+      case 'legL': case 'legR': return y > -SK.thigh ? { ...p, bone: `thigh${side}` } : { ...p, bone: `leg${side}`, p: [x, y + SK.thigh, z] };
+      default: return p;
+    }
+  });
+}
 
 function headgear(kind: string, accent: string): PartSpec[] {
   const H = 'head';
@@ -149,5 +172,5 @@ export function operatorSpec(def: OperatorDef): AssetSpec {
     P.splice(3, 3);
   }
   if (def.team !== 'hostage' && def.team !== 'terrorist') P.push(cone([0, 0.62, 0.05], 0.02, 0.04, '#111', { bone: 'torso' }));
-  return { id: `operator_${def.id}`, category: 'operator', parts: P };
+  return { id: `operator_${def.id}`, category: 'operator', parts: humanoid(P) };
 }

@@ -1,16 +1,40 @@
 {
  "type": "object",
- "title": "3인칭 골격",
+ "title": "3인칭 골격 (휴머노이드)",
  "properties": {
   "$schema": {
    "type": "string",
    "title": "스키마",
    "description": "VS Code / 에디터용 스키마 경로"
   },
+  "note": {
+   "type": "string",
+   "title": "메모"
+  },
   "hips": {
    "type": "array",
-   "title": "hips",
-   "description": "발 기준 골반 위치",
+   "title": "hips 골반",
+   "description": "발(원점) 기준 골반 위치",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "spine": {
+   "type": "array",
+   "title": "spine 허리",
+   "description": "골반 기준",
+   "items": {
+    "type": "number"
+   },
+   "minItems": 3,
+   "maxItems": 3
+  },
+  "chest": {
+   "type": "array",
+   "title": "chest 가슴",
+   "description": "허리 기준",
    "items": {
     "type": "number"
    },
@@ -19,8 +43,8 @@
   },
   "head": {
    "type": "array",
-   "title": "head",
-   "description": "골반 기준 머리 피벗",
+   "title": "head 목",
+   "description": "가슴 기준 머리 피벗",
    "items": {
     "type": "number"
    },
@@ -30,7 +54,7 @@
   "shoulderL": {
    "type": "array",
    "title": "왼쪽 어깨",
-   "description": "골반 기준",
+   "description": "가슴 기준",
    "items": {
     "type": "number"
    },
@@ -40,7 +64,7 @@
   "shoulderR": {
    "type": "array",
    "title": "오른쪽 어깨",
-   "description": "골반 기준",
+   "description": "가슴 기준",
    "items": {
     "type": "number"
    },
@@ -49,14 +73,20 @@
   },
   "armUpper": {
    "type": "number",
-   "title": "위팔 길이 (m)"
+   "title": "위팔 길이 (m)",
+   "description": "어깨 → 팔꿈치"
   },
   "armFore": {
    "type": "number",
    "title": "아래팔 길이 (m)",
-   "description": "팔꿈치 → 손 중심"
+   "description": "팔꿈치 → 손목"
   },
-  "legL": {
+  "hand": {
+   "type": "number",
+   "title": "손 길이 (m)",
+   "description": "손목 → 손 중심 (쥐는 점)"
+  },
+  "thighL": {
    "type": "array",
    "title": "왼쪽 고관절",
    "description": "골반 기준",
@@ -66,7 +96,7 @@
    "minItems": 3,
    "maxItems": 3
   },
-  "legR": {
+  "thighR": {
    "type": "array",
    "title": "오른쪽 고관절",
    "description": "골반 기준",
@@ -75,19 +105,34 @@
    },
    "minItems": 3,
    "maxItems": 3
+  },
+  "thigh": {
+   "type": "number",
+   "title": "허벅지 길이 (m)",
+   "description": "고관절 → 무릎"
+  },
+  "shin": {
+   "type": "number",
+   "title": "정강이 길이 (m)",
+   "description": "무릎 → 발바닥"
   }
  },
  "additionalProperties": false,
- "description": "data/rig/skeleton.json — 뼈대 피벗 (발 원점, −Z 정면, m)",
+ "description": "data/rig/skeleton.json — 골반 중심 휴머노이드 뼈대 (발 원점, −Z 정면, m). 스키닝된 GLB는 모델의 뼈에서 다시 잽니다.",
  "required": [
   "hips",
+  "spine",
+  "chest",
   "head",
   "shoulderL",
   "shoulderR",
   "armUpper",
   "armFore",
-  "legL",
-  "legR"
+  "hand",
+  "thighL",
+  "thighR",
+  "thigh",
+  "shin"
  ],
  "$id": "skeleton",
  "$schema": "https://json-schema.org/draft/2020-12/schema"
