@@ -28,6 +28,27 @@ await step('weapon: a number typed in the inspector moves the anchor in the view
   assert.match(await p.textContent('#status'), /저장 안 됨/);
 });
 
+await step('rig: the skeleton shows the 14 humanoid joints; moving one edits skeleton.json and the rig follows', async () => {
+  await open('rig/skeleton.json');
+  const ids = await p.evaluate(() => [...window.editor.view3d.handles.keys()].sort());
+  assert.deepEqual(ids, ['armL', 'armR', 'chest', 'foreL', 'foreR', 'handL', 'handR', 'head', 'hips', 'legL', 'legR', 'spine', 'thighL', 'thighR']);
+  const r = await p.evaluate(async () => {
+    const v = window.editor.view3d, rig = () => window.editor.views.rig.rig; // rebuilt on each edit
+    const sk = rig().skeleton();
+    const before = { spine: sk.spine[1], thigh: sk.thigh, chest: v.handles.get('chest').obj.position.y };
+    const move = (id, dy) => { const h = v.handles.get(id); h.obj.position.y += dy; h.onMove(h.obj.position.clone()); };
+    move('spine', 0.03); // the waist up: its offset from the hips, the chest (its child) follows
+    move('legL', 0.05); // the knee up: a shorter thigh
+    await new Promise((res) => setTimeout(res, 300));
+    return { before, spine: rig().skeleton().spine[1], thigh: rig().skeleton().thigh, chest: v.handles.get('chest').obj.position.y,
+      dirty: [...document.querySelectorAll('#tree .file.dirty')].map((e) => e.dataset.path) };
+  });
+  assert.ok(Math.abs(r.spine - r.before.spine - 0.03) < 1e-3, `spine ${r.before.spine} → ${r.spine}`);
+  assert.ok(Math.abs(r.before.thigh - r.thigh - 0.05) < 1e-3, `thigh ${r.before.thigh} → ${r.thigh}`);
+  assert.ok(Math.abs(r.chest - r.before.chest - 0.03) < 2e-3, `chest joint ${r.before.chest} → ${r.chest}`);
+  assert.ok(r.dirty.includes('rig/skeleton.json'), `unsaved: ${r.dirty}`);
+});
+
 await step('plan: clicking a wall selects it; its fields edit walls.json (marked unsaved), the plan follows', async () => {
   await open('maps/house/floors.json');
   await p.click('#toolbar button:nth-child(2)'); // 1F
