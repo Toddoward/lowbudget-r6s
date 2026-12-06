@@ -451,6 +451,8 @@ export class Rig {
   /** back to the rest pose (the skeleton's pivots, arms and legs straight down): the editor's skeleton view */
   rest() {
     this.root.rotation.set(0, 0, 0);
+    if (this.gun) this.gun.visible = false; // the next pose puts it back in hand
+    if (this.shield) this.shield.visible = false;
     for (const b of BONES) this.g[b].rotation.set(0, 0, 0);
     this.build();
     this.driveSkin();
