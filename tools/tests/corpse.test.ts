@@ -38,8 +38,9 @@ for (const [name, stance, speed, inverted] of cases) {
       assert.equal(rig.root.rotation.z, 0, 'the right way up');
       assert.ok(b.max.y < 0.55, `flat on the floor: top of the body at ${b.max.y.toFixed(2)} m`);
       assert.ok(b.min.y > -0.25, `not sunk into the floor: ${b.min.y.toFixed(2)} m`);
-      // limbs relaxed: the legs are no longer bent or mid-stride
-      assert.ok(Math.abs((rig as unknown as { legL: THREE.Group }).legL.rotation.x) < 0.2);
+      // limbs relaxed: the legs are no longer mid-stride or tucked under (knees only loosely bent)
+      assert.ok(Math.abs(rig.bone('thighL').rotation.x) < 0.2, `thigh ${rig.bone('thighL').rotation.x.toFixed(2)}`);
+      assert.ok(Math.abs(rig.bone('legL').rotation.x) < 0.45, `knee ${rig.bone('legL').rotation.x.toFixed(2)}`);
       rig.setDead(false);
       for (let i = 0; i < 30; i++) rig.pose(1 / 30, Stance.Stand, 0, 0, 0);
       assert.ok(bodyBox(rig).max.y > 1.5, 'stands up again on respawn');

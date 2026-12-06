@@ -37,7 +37,7 @@ test('hands on the weapon (right on the grip, left on the handguard / cupping a 
       const t = rig.targets[side];
       if (hand.distanceTo(t) > 0.03) bad.push(`${tag}: ${side} hand ${hand.distanceTo(t).toFixed(3)} m off its hold`);
       // in front of its shoulder (the old rig had them behind the back)
-      const shoulder = (rig as unknown as Record<string, THREE.Group>)[side === 'left' ? 'armL' : 'armR'].getWorldPosition(new THREE.Vector3());
+      const shoulder = rig.bone(side === 'left' ? 'armL' : 'armR').getWorldPosition(new THREE.Vector3());
       if (hand.z > shoulder.z - 0.12) bad.push(`${tag}: ${side} hand ${(shoulder.z - hand.z).toFixed(2)} m ahead of the shoulder — not in front of the body`);
     }
     const gun = (rig as unknown as { gun: THREE.Group }).gun;

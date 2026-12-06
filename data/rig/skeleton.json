@@ -1,11 +1,17 @@
 {
   "$schema": "../schema/skeleton.schema.json",
+  "note": "휴머노이드 골격: hips(발 기준) → spine → chest → head, chest → 어깨 → 팔꿈치(armUpper) → 손목(armFore) → 손 중심(hand), hips → 고관절 → 무릎(thigh) → 발바닥(shin). 벡터는 부모 관절 기준 (m, −Z 정면)",
   "hips": [0, 0.95, 0],
-  "head": [0, 0.5, 0],
-  "shoulderL": [-0.21, 0.45, 0],
-  "shoulderR": [0.21, 0.45, 0],
+  "spine": [0, 0.1, 0],
+  "chest": [0, 0.2, 0],
+  "head": [0, 0.2, 0],
+  "shoulderL": [-0.21, 0.15, 0],
+  "shoulderR": [0.21, 0.15, 0],
   "armUpper": 0.3,
-  "armFore": 0.31,
-  "legL": [-0.09, -0.02, 0],
-  "legR": [0.09, -0.02, 0]
+  "armFore": 0.24,
+  "hand": 0.07,
+  "thighL": [-0.09, -0.02, 0],
+  "thighR": [0.09, -0.02, 0],
+  "thigh": 0.45,
+  "shin": 0.48
 }

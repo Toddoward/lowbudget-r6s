@@ -3,15 +3,21 @@ import type { Ctx, EditorView } from './main.ts';
 import { files, uploadModel } from './store.ts';
 import { loadGlb } from '../src/assets/library.ts';
 import { OPERATORS } from '../src/game/operators.ts';
-import { reloadSkeleton, restPivots, Rig } from '../src/render/Rig.ts';
+import { BONES, Rig, type BoneName, type Skeleton } from '../src/render/Rig.ts';
 import { Stance } from '../src/game/types.ts';
 
 type V3 = [number, number, number];
-interface Skeleton { hips: V3; head: V3; shoulderL: V3; shoulderR: V3; armUpper: number; armFore: number; legL: V3; legR: V3 }
-const JOINTS: [keyof ReturnType<typeof restPivots>, string, string][] = [
-  ['hips', '#f0e060', 'hips 골반'], ['head', '#5fe08a', 'head 목'], ['armL', '#5ad0f0', 'shoulderL 왼어깨'], ['armR', '#5ad0f0', 'shoulderR 오른어깨'],
-  ['foreL', '#e070e0', '왼팔꿈치'], ['foreR', '#e070e0', '오른팔꿈치'], ['legL', '#f0a050', 'legL 왼고관절'], ['legR', '#f0a050', 'legR 오른고관절'],
-];
+const COLOR: Record<string, string> = { hips: '#f0e060', spine: '#f0c040', chest: '#f0a040', head: '#5fe08a', arm: '#5ad0f0', fore: '#e070e0', hand: '#ff8080', thigh: '#f0a050', leg: '#c08040' };
+const LABEL: Record<BoneName, string> = {
+  hips: 'hips 골반', spine: 'spine 허리', chest: 'chest 가슴', head: 'head 목', armL: 'armL 왼어깨', armR: 'armR 오른어깨', foreL: 'foreL 왼팔꿈치', foreR: 'foreR 오른팔꿈치',
+  handL: 'handL 왼손목', handR: 'handR 오른손목', thighL: 'thighL 왼고관절', thighR: 'thighR 오른고관절', legL: 'legL 왼무릎', legR: 'legR 오른무릎',
+};
+/** the joint's pivot in skeleton.json, relative to its parent's (a vector), or a segment length set by dragging along it */
+const OFFSET: Partial<Record<BoneName, [keyof Skeleton, BoneName | null]>> = {
+  hips: ['hips', null], spine: ['spine', 'hips'], chest: ['chest', 'spine'], head: ['head', 'chest'], armL: ['shoulderL', 'chest'], armR: ['shoulderR', 'chest'], thighL: ['thighL', 'hips'], thighR: ['thighR', 'hips'],
+};
+const LENGTH: Partial<Record<BoneName, [keyof Skeleton, BoneName]>> = { foreL: ['armUpper', 'armL'], foreR: ['armUpper', 'armR'], handL: ['armFore', 'foreL'], handR: ['armFore', 'foreR'], legL: ['thigh', 'thighL'], legR: ['thigh', 'thighR'] };
+const colorOf = (b: BoneName) => COLOR[b.replace(/[LR]$/, '')];
 const round = (n: number) => Math.round(n * 1e4) / 1e4;
 
 /**
@@ -87,52 +93,55 @@ export class RigView implements EditorView {
     const v = this.ctx.view3d;
     v.clear();
     this.rig?.dispose();
-    reloadSkeleton();
     const def = OPERATORS[this.op];
     this.rig = new Rig(this.op, def.shield ? def.secondary : def.primary);
     v.root.add(this.rig.root);
     v.orbit.target.set(0, 0.95, 0);
     if (v.camera.position.length() < 2.5) v.camera.position.set(2.2, 1.6, -2.4);
     const sk = files['rig/skeleton.json'] as unknown as Skeleton;
-    const bones = this.rig as unknown as Record<string, THREE.Object3D>;
+    const rig = this.rig;
+    const at = (b: BoneName) => rig.bone(b).getWorldPosition(new THREE.Vector3());
+    const skinned = rig.skinBones().length > 0;
     if (this.pose.rest) {
-      // the skeleton: joints at their pivots (dragging moves the pivot, relative to the hips for the others)
-      for (const [name, color, label] of JOINTS) {
-        const at = bones[name].getWorldPosition(new THREE.Vector3());
-        const movable = !name.startsWith('fore');
-        v.addHandle({ id: name, at, color, label, size: 0.025, onMove: movable ? (pt) => this.moveJoint(name, pt, sk) : undefined });
-      }
+      // the skeleton: every joint at its pivot; dragging moves the pivot (relative to its parent) or sets a segment length
+      rig.rest();
+      for (const b of BONES) v.addHandle({ id: b, at: at(b), color: colorOf(b), label: LABEL[b], size: 0.022, onMove: skinned ? undefined : (pt) => this.moveJoint(b, pt, sk) });
     }
     v.beforeRender = (dt) => {
       const p = this.pose;
       this.t += dt;
       if (p.reloadLoop) p.reload = (this.t % 2.4) / 2.4;
-      this.rig?.pose(dt, p.stance, p.pitch, p.lean, p.speed, false, { ads: p.ads, sprint: p.sprint, reload: p.reload });
-      if (p.rest && !v.gizmo.dragging) for (const [name] of JOINTS) if (v.selected !== name) v.moveHandle(name, bones[name].getWorldPosition(new THREE.Vector3()));
+      if (p.rest) {
+        rig.rest();
+        for (const b of BONES) if (!(v.gizmo.dragging && v.selected === b)) v.moveHandle(b, at(b));
+      } else rig.pose(dt, p.stance, p.pitch, p.lean, p.speed, false, { ads: p.ads, sprint: p.sprint, reload: p.reload });
     };
     this.ctx.hint.textContent = this.pose.rest
-      ? '골격: 관절(점)을 클릭해 화살표로 옮기면 data/rig/skeleton.json이 바뀌고 리그가 다시 만들어집니다 (어깨·머리·고관절은 골반 기준). 팔 길이는 오른쪽 폼에서.'
+      ? skinned
+        ? `골격: ${def.name}의 GLB는 아마추어(스키닝)라 골격을 모델의 뼈에서 잽니다 — 관절은 Blender에서 옮기세요. 매칭된 뼈: ${rig.skinBones().join(', ')}`
+        : '골격(휴머노이드, 골반 기준 계층): 관절(점)을 클릭해 화살표로 옮기면 data/rig/skeleton.json이 바뀝니다 — 허리·가슴·목·어깨·고관절은 부모 관절 기준 오프셋, 팔꿈치·손목·무릎은 위아래로 끌면 위팔·아래팔·허벅지 길이(좌우 공통). 정강이·손 길이는 오른쪽 폼에서.'
       : this.path === 'rig/animation.json'
         ? '애니메이션: 오른쪽 값을 바꾸면 바로 반영됩니다 (m, rad). 위 버튼·슬라이더로 자세를 바꿔 보세요.'
         : `${def.name}: 위 버튼·슬라이더로 자세를 확인하세요. 모델은 오른쪽에서 GLB로 바꿀 수 있습니다.`;
   }
 
-  private moveJoint(name: string, pt: THREE.Vector3, sk: Skeleton) {
-    const hips = new THREE.Vector3(...sk.hips);
-    const rel = (p: THREE.Vector3): V3 => [round(p.x - hips.x), round(p.y - hips.y), round(p.z - hips.z)];
-    if (name === 'hips') sk.hips = [round(pt.x), round(pt.y), round(pt.z)];
-    if (name === 'head') sk.head = rel(pt);
-    if (name === 'armL') sk.shoulderL = rel(pt);
-    if (name === 'armR') sk.shoulderR = rel(pt);
-    if (name === 'legL') sk.legL = rel(pt);
-    if (name === 'legR') sk.legR = rel(pt);
+  private moveJoint(b: BoneName, pt: THREE.Vector3, sk: Skeleton) {
+    const rig = this.rig!;
+    const off = OFFSET[b];
+    if (off) {
+      const [key, parent] = off;
+      const base = parent ? rig.bone(parent).getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+      (sk[key] as V3) = pt.clone().sub(base).toArray().map(round) as V3;
+    }
+    const len = LENGTH[b];
+    if (len) (sk[len[0]] as number) = round(Math.max(0.05, rig.bone(len[1]).getWorldPosition(new THREE.Vector3()).y - pt.y));
+    Object.assign(rig.skeleton(), structuredClone(sk)); // the rig follows while dragging (rebuilt on the next edit)
     this.ctx.changed('rig/skeleton.json');
   }
 
   refresh() {
     // skeleton / operator changes need a new rig; animation values are read every frame
     if (this.path !== 'rig/animation.json' && !this.ctx.view3d.gizmo.dragging) this.build();
-    else if (this.path === 'rig/skeleton.json') { reloadSkeleton(); }
   }
 
   panel(): HTMLElement | null {
@@ -142,7 +151,9 @@ export class RigView implements EditorView {
     const help = document.createElement('div');
     help.className = 'help';
     help.textContent = `모델: ${f.model.glb ? `public/assets/models/${f.model.glb}` : '절차적 모델 (GLB 없음)'}
-오퍼레이터 GLB 규칙: 발이 원점, −Z(Blender +Y)를 보고, 팔은 아래로 곧게 내린 자세로 통째로 모델링하고, 뼈대별로 오브젝트를 나눠 이름을 붙이세요: hips · torso · head · armL · armR (위팔) · foreL · foreR (아래팔+손) · legL · legR. 각 부분은 게임이 골격(data/rig/skeleton.json)의 관절 위치로 옮깁니다 — 관절이 맞는지는 '리그 › skeleton'에서 확인·조정하세요. 트랜스폼 적용, +Y Up, Draco 끔, 버텍스 컬러.`;
+오퍼레이터 GLB 규칙 (휴머노이드, 골반 기준 계층 hips → spine → chest → head / armL·R → foreL·R → handL·R / thighL·R → legL·R): 발이 원점, −Z(Blender +Y)를 보고 트랜스폼 적용, +Y Up, Draco 끔, 버텍스 컬러. 둘 중 하나로:
+① 스키닝(권장): 메시 하나 + 아마추어. 뼈 이름은 위 14개 또는 흔한 이름(pelvis, spine/spine.001·spine.002, neck, upper_arm.L, forearm.L, hand.L, thigh.L, shin.L/calf_l, mixamorig:LeftArm …)이면 자동 매칭되고, 골격은 모델의 뼈에서 잽니다. T·A 포즈도 됩니다. Blender: Ctrl+P › With Automatic Weights 또는 버텍스 그룹을 뼈 이름으로. 내보내기에서 Skinning 켜기.
+② 오브젝트 분리: 팔을 아래로 곧게 내린 자세로 통째로 모델링하고 부위별로 나눠 위 14개 이름으로 (접두사 sledge_ · .001 무시). 각 부위는 data/rig/skeleton.json의 관절에 붙습니다 — '리그 › skeleton'에서 관절을 모델에 맞추세요.`;
     const drop = document.createElement('div');
     drop.className = 'drop';
     drop.textContent = '여기에 .glb를 끌어다 놓거나 클릭해서 이 오퍼레이터의 모델로 가져오기';

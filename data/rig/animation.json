@@ -1,8 +1,8 @@
 {
   "$schema": "../schema/animation.schema.json",
   "blend": { "stance": 10, "ads": 12, "sprint": 8 },
-  "walk": { "rate": 5, "proneRate": 2.5, "swing": 0.6, "proneSwing": 0.25, "fullSwingSpeed": 3 },
-  "crouch": { "hipsY": 0.62, "knee": 0.86, "torsoLean": 0.25 },
+  "walk": { "rate": 5, "proneRate": 2.5, "stride": 0.32, "lift": 0.12, "proneSwing": 0.25, "fullSwingSpeed": 3 },
+  "crouch": { "hipsY": 0.62, "footForward": 0.3, "footBack": 0.12, "torsoLean": 0.25 },
   "prone": {
     "hipsY": 0.22,
     "hipsZ": 0.35,
@@ -11,9 +11,9 @@
     "headPitch": 1.420796,
     "headFollow": 0.5
   },
-  "stand": { "torsoRoll": 0.35, "headFollow": 0.6 },
+  "stand": { "torsoRoll": 0.35, "headFollow": 0.6, "spineShare": 0.5 },
   "sprint": { "torsoLean": 0.12, "gunPitch": -0.75, "gunYaw": 0.55, "grip": [-0.1, -0.2, -0.16] },
-  "rappel": { "legs": -1.2, "legSwing": 0.3, "torsoPitch": 0.15 },
+  "rappel": { "thigh": -1.2, "knee": -0.25, "legSwing": 0.3, "torsoPitch": 0.15 },
   "hold": {
     "eye": [0, 0.15, -0.09],
     "pocket": [-0.07, -0.05, -0.08],
@@ -26,12 +26,13 @@
     "leftOnFore": [-0.01, -0.035, 0],
     "leftOnPistol": [-0.045, -0.02, 0.02],
     "leftOnShield": [0, -0.02, 0.06],
-    "emptyLeft": [-0.16, 0.08, -0.16],
-    "emptyRight": [0.16, 0.08, -0.16],
-    "cuffedLeft": [-0.04, 0.12, -0.2],
-    "cuffedRight": [0.04, 0.12, -0.2],
+    "emptyLeft": [-0.16, -0.22, -0.16],
+    "emptyRight": [0.16, -0.22, -0.16],
+    "cuffedLeft": [-0.04, -0.18, -0.2],
+    "cuffedRight": [0.04, -0.18, -0.2],
     "elbowPoleLeft": [-0.7, -1, 0.35],
-    "elbowPoleRight": [0.7, -1, 0.35]
+    "elbowPoleRight": [0.7, -1, 0.35],
+    "kneePole": [0, 0, -1]
   },
   "reload": { "well": [0, -0.1, -0.06], "pistolWell": [0, -0.1, 0.02] },
   "death": {
@@ -40,9 +41,11 @@
     "hipsY": 0.14,
     "hipsPitch": 1.530796,
     "sideRoll": 0.25,
-    "legL": [-0.06, 0, -0.16],
-    "legR": [0.04, 0, 0.12],
-    "legRSide": 0.1,
+    "thighL": [-0.06, 0, -0.16],
+    "thighR": [0.04, 0, 0.12],
+    "thighRSide": 0.1,
+    "kneeL": -0.25,
+    "kneeR": -0.1,
     "torsoSide": -0.12,
     "head": [0.15, 0.9, 0],
     "armL": [-0.35, 0, -1.25],
