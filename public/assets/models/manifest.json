@@ -1,6 +1,6 @@
 {
  "generator": "cli-anything-blender (HKUDS/CLI-Anything) + Blender glTF exporter",
- "generatedAt": "2026-10-27T00:45:52Z",
+ "generatedAt": "2026-12-06T09:39:41Z",
  "assets": {
   "ash_m120": {
    "file": "ash_m120.glb",
@@ -119,86 +119,86 @@
   "operator_ash": {
    "file": "operator_ash.glb",
    "category": "operator",
-   "parts": 31,
-   "bytes": 52924
+   "parts": 34,
+   "bytes": 60504
   },
   "operator_bandit": {
    "file": "operator_bandit.glb",
    "category": "operator",
-   "parts": 31,
-   "bytes": 51020
+   "parts": 33,
+   "bytes": 57160
   },
   "operator_castle": {
    "file": "operator_castle.glb",
    "category": "operator",
-   "parts": 31,
-   "bytes": 51004
+   "parts": 35,
+   "bytes": 60012
   },
   "operator_fuze": {
    "file": "operator_fuze.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 54352
+   "parts": 35,
+   "bytes": 61932
   },
   "operator_hostage": {
    "file": "operator_hostage.glb",
    "category": "operator",
-   "parts": 23,
-   "bytes": 39240
+   "parts": 24,
+   "bytes": 43952
   },
   "operator_jager": {
    "file": "operator_jager.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 62540
+   "parts": 34,
+   "bytes": 68680
   },
   "operator_mute": {
    "file": "operator_mute.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 56288
+   "parts": 34,
+   "bytes": 62428
   },
   "operator_pulse": {
    "file": "operator_pulse.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 53108
+   "parts": 35,
+   "bytes": 60696
   },
   "operator_recruit": {
    "file": "operator_recruit.glb",
    "category": "operator",
-   "parts": 30,
-   "bytes": 49580
+   "parts": 32,
+   "bytes": 55720
   },
   "operator_sledge": {
    "file": "operator_sledge.glb",
    "category": "operator",
-   "parts": 31,
-   "bytes": 52940
+   "parts": 33,
+   "bytes": 59080
   },
   "operator_smoke": {
    "file": "operator_smoke.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 58204
+   "parts": 34,
+   "bytes": 64344
   },
   "operator_terrorist": {
    "file": "operator_terrorist.glb",
    "category": "operator",
-   "parts": 29,
-   "bytes": 47884
+   "parts": 31,
+   "bytes": 54040
   },
   "operator_thatcher": {
    "file": "operator_thatcher.glb",
    "category": "operator",
-   "parts": 33,
-   "bytes": 61580
+   "parts": 35,
+   "bytes": 67720
   },
   "operator_thermite": {
    "file": "operator_thermite.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 53120
+   "parts": 36,
+   "bytes": 62776
   },
   "prop_armchair": {
    "file": "prop_armchair.glb",
@@ -617,32 +617,32 @@
   "operator_blitz": {
    "file": "operator_blitz.glb",
    "category": "operator",
-   "parts": 30,
-   "bytes": 49580
+   "parts": 32,
+   "bytes": 55720
   },
   "operator_iq": {
    "file": "operator_iq.glb",
    "category": "operator",
-   "parts": 32,
-   "bytes": 53112
+   "parts": 34,
+   "bytes": 59252
   },
   "operator_kapkan": {
    "file": "operator_kapkan.glb",
    "category": "operator",
-   "parts": 34,
-   "bytes": 56004
+   "parts": 36,
+   "bytes": 62148
   },
   "operator_montagne": {
    "file": "operator_montagne.glb",
    "category": "operator",
-   "parts": 29,
-   "bytes": 48140
+   "parts": 31,
+   "bytes": 54280
   },
   "operator_tachanka": {
    "file": "operator_tachanka.glb",
    "category": "operator",
-   "parts": 31,
-   "bytes": 52896
+   "parts": 33,
+   "bytes": 59052
   }
  }
 }
